@@ -1,7 +1,7 @@
 {
  "source": "대산항 예인선 MMSI 및 일일 작업 현황 대시보드 (원출처: 대산항도선사회 도선예보현황)",
  "basis": "19:30 마감 (전일 19:30 ~ 당일 19:30)",
- "checked": "2026-11-28",
+ "checked": "2026-11-30",
  "covered": [
   "2026-10-24",
   "2026-10-25",
@@ -38,9 +38,66 @@
   "2026-11-25",
   "2026-11-26",
   "2026-11-27",
-  "2026-11-28"
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30"
  ],
  "assignments": [
+  {
+   "date": "2026-11-30",
+   "pob": "19:30",
+   "ship": "KUN SHUN",
+   "route": "PS3→MDH-24",
+   "role": 2,
+   "status": "야간배정",
+   "ais": "POB 전후 계류지 정박 (위치 27회 수신)",
+   "verdict": "불일치",
+   "auto": true
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "18:00",
+   "ship": "ETERNAL SUNSHINE",
+   "route": "PS2-2→WAA-9 MDK",
+   "role": 1,
+   "status": "예보",
+   "ais": "POB 전후 계류지 정박 (위치 55회 수신)",
+   "verdict": "불일치",
+   "auto": true
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "12:00",
+   "ship": "VARI TRADER",
+   "route": "PS2-2→MDH-21",
+   "role": 2,
+   "status": "예보",
+   "ais": "12:12 출항, 12:39~12:43 저속 기동, 12:49~13:11 저속 기동, 13:21~13:53 저속 기동, 13:54 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "08:00",
+   "ship": "DS VEGA",
+   "route": "MDS-34→MDS-37",
+   "role": 2,
+   "status": "완료",
+   "ais": "07:53 복귀, 08:08 출항, 08:20~08:56 저속 기동, 08:58 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "06:30",
+   "ship": "NEW SILVER",
+   "route": "MDS-31→PS2",
+   "role": 2,
+   "status": "완료",
+   "ais": "06:40 출항, 07:12~07:52 저속 기동, 07:53 복귀, 08:08 출항",
+   "verdict": "일치",
+   "auto": true
+  },
   {
    "date": "2026-11-27",
    "pob": "16:00",
@@ -716,6 +773,24 @@
  ],
  "extras": [
   {
+   "date": "2026-11-29",
+   "time": "11:53~12:34",
+   "ais": "저속 기동 (최대 2.0 kn), 42분",
+   "context": "국양7호 배정 시각 범위 밖"
+  },
+  {
+   "date": "2026-11-29",
+   "time": "08:36~09:01",
+   "ais": "일정 침로 1.0 kn 저속 항해 (동행·예인 패턴)",
+   "context": "국양7호 배정 시각 범위 밖"
+  },
+  {
+   "date": "2026-11-29",
+   "time": "08:15~08:25",
+   "ais": "저속 기동 (최대 4.5 kn), 9분",
+   "context": "국양7호 배정 시각 범위 밖"
+  },
+  {
    "date": "2026-11-28",
    "time": "15:29~15:37",
    "ais": "저속 기동 (최대 2.5 kn), 8분",
@@ -909,6 +984,427 @@
   }
  ],
  "others": [
+  {
+   "date": "2026-11-30",
+   "pob": "19:30",
+   "ship": "SM HARMONY 2",
+   "route": "MDT-51→PS2",
+   "status": "야간배정",
+   "tugs": [
+    "상록6",
+    "서해53"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "19:30",
+   "ship": "KUN SHUN",
+   "route": "PS3→MDH-24",
+   "status": "야간배정",
+   "tugs": [
+    "서해36",
+    "국양7호"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "19:00",
+   "ship": "TORM CAVATINA",
+   "route": "WAA-09→MDS-37",
+   "status": "야간배정",
+   "tugs": [
+    "대동9",
+    "대동10"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "19:00",
+   "ship": "DS VEGA",
+   "route": "MDS-37→PS2",
+   "status": "야간배정",
+   "tugs": [
+    "대동8",
+    "동양9"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "18:30",
+   "ship": "TORM ALMENA",
+   "route": "MDK-15→WAA-10 MDK",
+   "status": "예보",
+   "tugs": [
+    "대동8",
+    "동양9"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "18:30",
+   "ship": "FORTUNE KAREN",
+   "route": "MDK-16→PS2",
+   "status": "예보",
+   "tugs": [
+    "동양1",
+    "해양1"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "18:00",
+   "ship": "SES BRAVE",
+   "route": "PS2-2→MDK-16",
+   "status": "예보",
+   "tugs": [
+    "서해53",
+    "상록8"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "18:00",
+   "ship": "ETERNAL SUNSHINE",
+   "route": "PS2-2→WAA-9 MDK",
+   "status": "예보",
+   "tugs": [
+    "국양7호",
+    "서해53",
+    "상록7"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "18:00",
+   "ship": "BUENA DIOSA",
+   "route": "MDK-11→PS3",
+   "status": "예보",
+   "tugs": [
+    "삼우",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "15:00",
+   "ship": "CRANE SOL",
+   "route": "MDS-32→WAA-01",
+   "status": "예보",
+   "tugs": [
+    "대동7",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "14:30",
+   "ship": "TORM GWYNETH",
+   "route": "MDS-36→PS2",
+   "status": "예보",
+   "tugs": [
+    "대동9",
+    "상록7"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "14:30",
+   "ship": "JN CAMELLIA",
+   "route": "MDK-18→PS2",
+   "status": "예보",
+   "tugs": [
+    "삼우",
+    "서해36"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "13:30",
+   "ship": "JIA SHUN",
+   "route": "PS3→MDH-22",
+   "status": "예보",
+   "tugs": [
+    "대동7",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "13:30",
+   "ship": "CASTOR",
+   "route": "MDN-11→PS2",
+   "status": "예보",
+   "tugs": [
+    "서해53",
+    "상록8"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "13:15",
+   "ship": "HONG KAI",
+   "route": "PS3→MDS-33",
+   "status": "예보",
+   "tugs": [
+    "서해25",
+    "대동7"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "13:15",
+   "ship": "CORAL ACROPORA",
+   "route": "MDS-33→PS3",
+   "status": "예보",
+   "tugs": [
+    "대동8",
+    "동양9"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "13:00",
+   "ship": "DL DIAMOND",
+   "route": "PS3→MDK-17",
+   "status": "취소",
+   "tugs": [
+    "삼우",
+    "서해36"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "12:00",
+   "ship": "VARI TRADER",
+   "route": "PS2-2→MDH-21",
+   "status": "예보",
+   "tugs": [
+    "해양1",
+    "국양7호"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "12:00",
+   "ship": "HL TAEAN",
+   "route": "PS2→MDT-53",
+   "status": "예보",
+   "tugs": [
+    "대동10",
+    "삼우47",
+    "상록6"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "10:30",
+   "ship": "LOTUS RISING",
+   "route": "MDT-53→PS2",
+   "status": "도선",
+   "tugs": [
+    "삼우47",
+    "상록8"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "08:00",
+   "ship": "DS VEGA",
+   "route": "MDS-34→MDS-37",
+   "status": "완료",
+   "tugs": [
+    "대동8",
+    "국양7호"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "07:30",
+   "ship": "MONTESPERANZA",
+   "route": "SPM-01→PS2",
+   "status": "완료",
+   "tugs": [
+    "대동9",
+    "해양5"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "07:30",
+   "ship": "LIMBO",
+   "route": "MDS-37→PS2",
+   "status": "완료",
+   "tugs": [
+    "삼우47",
+    "대동10",
+    "상록6"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "07:30",
+   "ship": "DHT COLT",
+   "route": "WAA-12 MDK→SPM-01",
+   "status": "완료",
+   "tugs": [
+    "대동12",
+    "해양5"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "07:00",
+   "ship": "SEA NOVA",
+   "route": "B.WAA-03→MDB-43",
+   "status": "완료",
+   "tugs": [
+    "상록10",
+    "해양9"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "06:30",
+   "ship": "NEW SILVER",
+   "route": "MDS-31→PS2",
+   "status": "완료",
+   "tugs": [
+    "대동8",
+    "국양7호"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "06:30",
+   "ship": "FORTUNE KAREN",
+   "route": "WAA-3 MDK→MDK-16",
+   "status": "완료",
+   "tugs": [
+    "해양2",
+    "대동5"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "06:30",
+   "ship": "CRANE SPICA",
+   "route": "MDK-16→PS3",
+   "status": "도선",
+   "tugs": [
+    "대동5",
+    "해양2"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "06:00",
+   "ship": "HUA NAN 1",
+   "route": "MDK-11→PS3",
+   "status": "완료",
+   "tugs": [
+    "대산1",
+    "서해23"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "06:00",
+   "ship": "BUENA DIOSA",
+   "route": "PS3→MDK-11",
+   "status": "완료",
+   "tugs": [
+    "대산1",
+    "서해23"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "pob": "05:30",
+   "ship": "JIN HAI CHENG",
+   "route": "MDK-14→PS2",
+   "status": "완료",
+   "tugs": [
+    "대동5",
+    "해양2"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "20:30",
+   "ship": "HONG JIA",
+   "route": "MDH-25→PS3",
+   "status": "예보(24h)",
+   "tugs": [
+    "서해23",
+    "대산1"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "19:30",
+   "ship": "VARI TRADER",
+   "route": "MDH-23→WAA-05",
+   "status": "예보(24h)",
+   "tugs": [
+    "삼우47",
+    "대동12"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "19:30",
+   "ship": "JIN HAI TAO",
+   "route": "MDK-18→PS3",
+   "status": "예보(24h)",
+   "tugs": [
+    "해양1",
+    "해양2"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "19:30",
+   "ship": "FORTUNE KAREN",
+   "route": "WAA-4 MDK→MDK-16",
+   "status": "예보(24h)",
+   "tugs": [
+    "상록9",
+    "서해36"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "19:00",
+   "ship": "NEW SILVER",
+   "route": "MDS-31→PS2",
+   "status": "예보(24h)",
+   "tugs": [
+    "대동5",
+    "대동8"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "19:00",
+   "ship": "CRANE SPICA",
+   "route": "MDK-16→PS3",
+   "status": "예보(24h)",
+   "tugs": [
+    "해양1",
+    "해양2"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "pob": "19:00",
+   "ship": "CORAL ACROPORA",
+   "route": "WAA-04→MDS-33",
+   "status": "예보(24h)",
+   "tugs": [
+    "동양1",
+    "대동5"
+   ]
+  },
   {
    "date": "2026-11-28",
    "pob": "23:30",
@@ -8721,6 +9217,8 @@
   "2026-11-25",
   "2026-11-26",
   "2026-11-27",
-  "2026-11-28"
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30"
  ]
 }
