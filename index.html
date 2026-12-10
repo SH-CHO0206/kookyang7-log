@@ -207,73 +207,72 @@ svg text{font-family:var(--f-data)}
 
 <script src="./analyze.js"></script>
 <script>
-const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const svg=$('map'),NS='http://www.w3.org/2000/svg';
 const W=1000,H=540,PAD=34;
 const el=(n,a,p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const tx=(x,y,t,a={},p=svg)=>{const e=el('text',{x,y,...a},p);e.textContent=t;return e};
 const fmtKST=t=>KY7.kst(t)+' KST';
+const scrollMode=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+// make a table row act like a button (click, Enter, Space)
+function clickable(tr,fn){tr.tabIndex=0;tr.addEventListener('click',fn);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+// fill a <tbody> with rows, or one muted message row when there are none (no message: leave it empty)
+function fillRows(tb,items,make,cols,empty){tb.innerHTML='';
+  if(!items.length&&empty){tb.innerHTML=`<tr><td colspan="${cols}" class="muted">${empty}</td></tr>`;return}
+  items.forEach(x=>tb.appendChild(make(x)))}
+function row(html,cls){const tr=document.createElement('tr');tr.innerHTML=html;if(cls)tr.className=cls;return tr}
+
+// ---------- state ----------
 // Scale levels: detail = Daesan port (fits the day's track), region = Incheon–Daesan–Pyeongtaek (10 km bar), nation = Korean coast incl. Yeosu (100 km bar)
 const FRAMES={region:{lat:37.12,lon:126.45,half:.5},nation:{lat:36.0,lon:128.4,half:3.0}};
 const SCALE_NAMES={detail:'대산항 상세',region:'광역 · 10 km',nation:'전국 · 100 km'};
 let MODE='auto',CUR='detail',CLIPN=0;
-try{const v=localStorage.getItem('ky7-scale');if(v&&(v==='auto'||SCALE_NAMES[v]))MODE=v}catch(e){}
-function inside(b,lo0,la0,lo1,la1,m){return lo0>=b[0]+m&&lo1<=b[2]-m&&la0>=b[1]+m&&la1<=b[3]-m}
-function modeFor(lo0,la0,lo1,la1){
-  if(MODE!=='auto')return MODE;
-  return autoMode(lo0,la0,lo1,la1);
-}
-function autoMode(lo0,la0,lo1,la1){
-  if(!BM)return 'detail';
-  if(inside(BM.layers.detail.bbox,lo0,la0,lo1,la1,.004))return 'detail';
-  const f=FRAMES.region,kx=Math.cos(f.lat*Math.PI/180),hl=f.half*(W-2*PAD)/(H-2*PAD)/kx;
-  if(inside([f.lon-hl,f.lat-f.half,f.lon+hl,f.lat+f.half],lo0,la0,lo1,la1,.03))return 'region';
-  return 'nation';
-}
-function markScale(){document.querySelectorAll('.scale button').forEach(b=>{const m=b.dataset.m;b.setAttribute('aria-pressed',m===MODE);
-  if(m==='auto')b.textContent=MODE==='auto'?'자동 ('+SCALE_NAMES[CUR]+')':'자동'})}
-document.querySelectorAll('.scale button').forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.m;
-  try{localStorage.setItem('ky7-scale',MODE)}catch(e){}if(P){stop();draw();}else markScale()}));
-let PMODE='week',PER=null,PL=null,BM=null,LK=null,D,EV,day,P,segs=[],dot,lbl,hl,T0,T1,X,Y,timer=null,DAYS=[],MONTH=null;
-const slider=document.getElementById('slider'),clock=document.getElementById('clock'),btn=document.getElementById('play');
+{const v=store.get('ky7-scale');if(v&&(v==='auto'||SCALE_NAMES[v]))MODE=v}
+let PMODE='week',PER=null,PL=null,BM=null,LK=null,D,EV,day,P,segs=[],dot,lbl,hl,T0,T1,X,Y,timer=null,DAYS=[],MONTHS=[],MONTH=null;
+const BYDAY=new Map(),STAT=new Map(); // day -> that day's points / cached day totals (data does not change after load)
+const slider=$('slider'),clock=$('clock'),btn=$('play');
 
 Promise.all([fetch('./data.json',{cache:'no-store'}).then(r=>r.json()),fetch('./basemap.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('./pilot.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,bm,pl])=>{
-  PL=pl;
-  BM=bm;D=d;D.points.sort((a,b)=>a[0]-b[0]);
+  PL=pl;BM=bm;D=d;D.points.sort((a,b)=>a[0]-b[0]);
   EV=KY7.analyze(D.points,D.snapshots);LK=KY7.link(EV,PL);
-  document.getElementById('range').textContent=KY7.kst(D.points[0][0])+' ~ '+KY7.kst(D.points[D.points.length-1][0]);
-  document.getElementById('upd').textContent=KY7.kst(D.updated);
-  const days=[...new Set(D.points.map(p=>KY7.kstDay(p[0])))];DAYS=days;
-  try{const v=localStorage.getItem('ky7-period');if(v==='week'||v==='month')PMODE=v}catch(e){}
+  D.points.forEach(p=>{const k=KY7.kstDay(p[0]);let a=BYDAY.get(k);if(!a)BYDAY.set(k,a=[]);a.push(p)});
+  DAYS=[...BYDAY.keys()];MONTHS=[...new Set(DAYS.map(d=>d.slice(0,7)))];
+  $('range').textContent=KY7.kst(D.points[0][0])+' ~ '+KY7.kst(D.points[D.points.length-1][0]);
+  $('upd').textContent=KY7.kst(D.updated);
+  {const v=store.get('ky7-period');if(v==='week'||v==='month')PMODE=v}
   if(window.KY7_PRINT){printLayout(window.KY7_PRINT);return}
-  pick(days[days.length-1]);
-}).catch(()=>{document.getElementById('msg').textContent='항적 데이터를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'});
+  pick(DAYS[DAYS.length-1]);
+}).catch(()=>{$('msg').textContent='항적 데이터를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'});
 
 function pick(dy){
   day=dy;stop();MONTH=dy.slice(0,7);renderCal();
-  document.getElementById('logtitle').textContent='작업일지 · '+dy;
-  P=D.points.filter(p=>KY7.kstDay(p[0])===dy);
+  $('logtitle').textContent='작업일지 · '+dy;
+  P=BYDAY.get(dy)||[];
   draw();renderLog();renderPilot();renderNotes();
   const np=KY7.period(PMODE,dy);if(!PER||PER.mode!==np.mode||!KY7.inPeriod(PER,dy)){PER=np;renderPeriod()}else markPeriodCal();
 }
-// Calendar: one month at a time; counts come from pilot assignments only
+function goDay(dy){pick(dy);$('map').scrollIntoView({behavior:scrollMode(),block:'nearest'})}
+
+// ---------- calendar: one month at a time; counts come from pilot assignments only ----------
 const WD=['월','화','수','목','금','토','일'];
 function renderCal(){
-  const g=document.getElementById('calgrid');g.innerHTML='';
+  const g=$('calgrid');g.innerHTML='';
   const [y,m]=MONTH.split('-').map(Number);
-  document.getElementById('calmonth').textContent=y+'년 '+m+'월';
-  const months=[...new Set(DAYS.map(d=>d.slice(0,7)))];
-  const i=months.indexOf(MONTH);
-  document.getElementById('calprev').disabled=i<=0;document.getElementById('calnext').disabled=i<0||i>=months.length-1;
+  $('calmonth').textContent=y+'년 '+m+'월';
+  const i=MONTHS.indexOf(MONTH);
+  $('calprev').disabled=i<=0;$('calnext').disabled=i<0||i>=MONTHS.length-1;
   WD.forEach((w,k)=>{const d=document.createElement('div');d.className='wd'+(k===6?' sun':'');d.textContent=w;g.appendChild(d)});
   const first=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m,0)).getUTCDate();
   for(let k=0;k<first;k++)g.appendChild(document.createElement('div'));
   const today=KY7.kstDay(Date.now()/1000);
   for(let dd=1;dd<=n;dd++){
-    const ds=MONTH+'-'+String(dd).padStart(2,'0'),has=DAYS.includes(ds);
+    const ds=MONTH+'-'+String(dd).padStart(2,'0');
     const b=document.createElement('button');b.type='button';b.className='cell'+(ds===today?' today':'')+(PER&&KY7.inPeriod(PER,ds)?' inper':'');b.dataset.day=ds;
     b.setAttribute('aria-pressed',ds===day);
     let h=`<span class="dn">${dd}</span>`;
-    if(has){const c=LK.count(ds),x=LK.noteCount(ds);
+    if(BYDAY.has(ds)){const c=LK.count(ds),x=LK.noteCount(ds);
       if(c===null)h+='<span class="na">대조 전</span>';
       else{h+=`<span class="cw${c?'':' zero'}">작업 ${c}</span>`;if(x)h+=`<span class="cx">특이 ${x}</span>`}
       b.setAttribute('aria-label',ds+(c===null?' 배정 대조 전':' 배정 작업 '+c+'건'+(x?', 특이 사항 '+x+'건':'')));
@@ -282,58 +281,53 @@ function renderCal(){
     b.innerHTML=h;g.appendChild(b);
   }
 }
-document.getElementById('calprev').addEventListener('click',()=>{const ms=[...new Set(DAYS.map(d=>d.slice(0,7)))],i=ms.indexOf(MONTH);if(i>0){MONTH=ms[i-1];renderCal()}});
-document.getElementById('calnext').addEventListener('click',()=>{const ms=[...new Set(DAYS.map(d=>d.slice(0,7)))],i=ms.indexOf(MONTH);if(i<ms.length-1){MONTH=ms[i+1];renderCal()}});
+function stepMonth(k){const i=MONTHS.indexOf(MONTH)+k;if(i>=0&&i<MONTHS.length){MONTH=MONTHS[i];renderCal()}}
+$('calprev').addEventListener('click',()=>stepMonth(-1));
+$('calnext').addEventListener('click',()=>stepMonth(1));
+
+// ---------- map ----------
+function inside(b,lo0,la0,lo1,la1,m){return lo0>=b[0]+m&&lo1<=b[2]-m&&la0>=b[1]+m&&la1<=b[3]-m}
+function autoMode(lo0,la0,lo1,la1){
+  if(!BM)return 'detail';
+  if(inside(BM.layers.detail.bbox,lo0,la0,lo1,la1,.004))return 'detail';
+  const f=FRAMES.region,kx=Math.cos(f.lat*Math.PI/180),hl=f.half*(W-2*PAD)/(H-2*PAD)/kx;
+  if(inside([f.lon-hl,f.lat-f.half,f.lon+hl,f.lat+f.half],lo0,la0,lo1,la1,.03))return 'region';
+  return 'nation';
+}
+function bounds(pts){let la0=Infinity,la1=-Infinity,lo0=Infinity,lo1=-Infinity;
+  pts.forEach(p=>{la0=Math.min(la0,p[2]);la1=Math.max(la1,p[2]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])});
+  return [lo0,la0,lo1,la1]}
+function markScale(){document.querySelectorAll('.scale button').forEach(b=>{const m=b.dataset.m;b.setAttribute('aria-pressed',m===MODE);
+  if(m==='auto')b.textContent=MODE==='auto'?'자동 ('+SCALE_NAMES[CUR]+')':'자동'})}
+document.querySelectorAll('.scale button').forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.m;store.set('ky7-scale',MODE);
+  if(P){stop();draw();}else markScale()}));
 
 function draw(){
   svg.innerHTML='';segs=[];
-  let la0=Infinity,la1=-Infinity,lo0=Infinity,lo1=-Infinity;
-  P.forEach(p=>{la0=Math.min(la0,p[2]);la1=Math.max(la1,p[2]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])});
-  const mode=modeFor(lo0,la0,lo1,la1);CUR=mode;markScale();
+  let [lo0,la0,lo1,la1]=bounds(P);
+  const mode=MODE!=='auto'?MODE:autoMode(lo0,la0,lo1,la1);CUR=mode;markScale();
   if(mode==='detail'){
     const padLa=Math.max(.004,(la1-la0)*.12),padLo=Math.max(.006,(lo1-lo0)*.08);
     la0-=padLa;la1+=padLa;lo0-=padLo;lo1+=padLo;
   }else{const f=FRAMES[mode];la0=f.lat-f.half;la1=f.lat+f.half;lo0=lo1=f.lon}
-  let kx=Math.cos((la0+la1)/2*Math.PI/180);
+  const kx=Math.cos((la0+la1)/2*Math.PI/180);
   if(mode!=='detail'){const half=(la1-la0)*(W-2*PAD)/(H-2*PAD)/kx/2;lo0-=half;lo1+=half}
   const s=Math.min((W-2*PAD)/((lo1-lo0)*kx),(H-2*PAD)/(la1-la0));
   const ox=(W-(lo1-lo0)*kx*s)/2,oy=(H-(la1-la0)*s)/2;
   X=lo=>ox+(lo-lo0)*kx*s;Y=la=>H-oy-(la-la0)*s;
   const vis=(la,lo)=>X(lo)>0&&X(lo)<W&&Y(la)>0&&Y(la)<H;
-  if(BM){
-    // finest layer wins; each coarser layer is clipped to the area outside the finer layer's box
-    const order=['detail','region','nation'],rect=b=>{const x0=X(b[0]),x1=X(b[2]),y0=Y(b[3]),y1=Y(b[1]);return `M${x0},${y0}H${x1}V${y1}H${x0}Z`};
-    const inset=b=>{const m=3;return `M${X(b[0])+m},${Y(b[3])+m}H${X(b[2])-m}V${Y(b[1])-m}H${X(b[0])+m}Z`};
-    let finer=null;
-    order.forEach(k=>{const L=BM.layers[k];if(!L)return;const b=L.bbox;
-      if(b[2]<lo0||b[0]>lo1||b[3]<la0||b[1]>la1)return;
-      if(X(b[2])-X(b[0])<40||Y(b[1])-Y(b[3])<40)return; // too small to matter at this scale
-      // clip to own box (inset, hides the cut edge) minus the finer layer's box
-      const id='clip-'+k+'-'+(++CLIPN),cp=el('clipPath',{id});
-      el('path',{d:inset(b)+(finer?inset(finer):''),'clip-rule':'evenodd'},cp);finer=b;
-      const clip='url(#'+id+')';
-      let d='';for(const r of L.rings){d+='M'+X(r[0]).toFixed(1)+','+Y(r[1]).toFixed(1);for(let j=2;j<r.length;j+=2)d+='L'+X(r[j]).toFixed(1)+','+Y(r[j+1]).toFixed(1);d+='Z'}
-      const a={d,fill:'var(--landfill)',stroke:'var(--coast)','stroke-width':mode==='detail'?1:.7,'fill-rule':'evenodd','stroke-linejoin':'round'};
-      a['clip-path']=clip;el('path',a)});
-  }
-  const span=Math.max(la1-la0,lo1-lo0),step=span<.06?.01:span<.15?.02:span<.4?.05:span<1?.1:span<3?.25:span<8?1:2;
-  const dm=v=>{const d=Math.floor(v),m=(v-d)*60;return d+'°'+m.toFixed(1)+'′'};
-  for(let la=Math.ceil((la0-.5)/step)*step;la<=la1+.5;la+=step){const y=Y(la);if(y<0||y>H)continue;el('line',{x1:0,x2:W,y1:y,y2:y,stroke:'var(--rule)'});tx(6,y-4,dm(la)+'N',{'font-size':10,fill:'var(--ink-2)'})}
-  for(let lo=Math.ceil((lo0-.5)/step)*step;lo<=lo1+.5;lo+=step){const x=X(lo);if(x<0||x>W)continue;el('line',{y1:0,y2:H,x1:x,x2:x,stroke:'var(--rule)'});tx(x+4,H-6,dm(lo)+'E',{'font-size':10,fill:'var(--ink-2)'})}
-  const m=mode==='nation'?100000:mode==='region'?10000:span<.06?500:span<.2?1000:5000,px=m/111320*s,bx=W-PAD-px,by=28;
-  el('line',{x1:bx,x2:bx+px,y1:by,y2:by,stroke:'var(--ink)','stroke-width':2});
-  [bx,bx+px].forEach(x=>el('line',{x1:x,x2:x,y1:by-5,y2:by+5,stroke:'var(--ink)','stroke-width':2}));
-  tx(bx+px/2,by-9,m>=1000?m/1000+' km':m+' m',{'font-size':11,fill:'var(--ink)','text-anchor':'middle'});
+  if(BM)drawLand(mode,lo0,la0,lo1,la1);
+  drawGrid(mode,lo0,la0,lo1,la1,s);
   // moored spots
   EV.filter(e=>e.kind==='moored'&&e.day===day).forEach(e=>{if(!vis(e.lat,e.lon))return;
     el('rect',{x:X(e.lon)-5,y:Y(e.lat)-5,width:10,height:10,fill:'none',stroke:'var(--ink)','stroke-width':2})});
+  // track, coloured by speed; red where no assignment explains the movement
   const col=v=>v<3?'var(--work)':v<7?'var(--mid)':'var(--track)';
-  // event index per point time (events are contiguous and ordered)
-  let k=0;const evAt=t=>{while(k<EV.length-1&&EV[k+1].t0<=t)k++;while(k>0&&EV[k].t0>t)k--;return k};
+  let k=0;const evAt=t=>{while(k<EV.length-1&&EV[k+1].t0<=t)k++;while(k>0&&EV[k].t0>t)k--;return k}; // events are contiguous and ordered
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(b[0]-a[0]>1800&&KY7.dist(a[2],a[1],b[2],b[1])>300)continue;
     const red=LK.info[evAt(b[0])].red;
     segs.push({t:b[0],e:el('line',{x1:X(a[1]),y1:Y(a[2]),x2:X(b[1]),y2:Y(b[2]),stroke:red?'var(--alert)':col(Math.max(a[3],b[3])),'stroke-width':red?3.4:2.6,'stroke-linecap':'round'})})}
-  // assignment markers (orange cumulative numbers) and special-note markers (red)
+  // assignment markers (orange monthly numbers) and special-note markers (red)
   LK.asg.filter(a=>a.date===day&&a.evs.length).forEach(a=>{const e=EV[a.evs[0]];if(!vis(e.lat,e.lon))return;const x=X(e.lon),y=Y(e.lat);
     el('circle',{cx:x,cy:y,r:24,fill:'var(--work)','fill-opacity':.12,stroke:'var(--work)','stroke-dasharray':'3 3'});
     el('circle',{cx:x+20,cy:y-20,r:10,fill:'var(--work)'});
@@ -348,67 +342,135 @@ function draw(){
   lbl=tx(0,0,'KOOK YANG 7',{'font-size':11.5,'font-weight':600,fill:'var(--ink)'});
   T0=P[0][0];T1=P[P.length-1][0];slider.value=1000;show(T1);
 }
+// land: the finest layer wins; each coarser layer is clipped to the area outside the finer layer's box
+function drawLand(mode,lo0,la0,lo1,la1){
+  const inset=b=>{const m=3;return `M${X(b[0])+m},${Y(b[3])+m}H${X(b[2])-m}V${Y(b[1])-m}H${X(b[0])+m}Z`};
+  let finer=null;
+  ['detail','region','nation'].forEach(k=>{const L=BM.layers[k];if(!L)return;const b=L.bbox;
+    if(b[2]<lo0||b[0]>lo1||b[3]<la0||b[1]>la1)return;
+    if(X(b[2])-X(b[0])<40||Y(b[1])-Y(b[3])<40)return; // too small to matter at this scale
+    const id='clip-'+k+'-'+(++CLIPN),cp=el('clipPath',{id}); // own box (inset hides the cut edge) minus the finer layer's box
+    el('path',{d:inset(b)+(finer?inset(finer):''),'clip-rule':'evenodd'},cp);finer=b;
+    let d='';for(const r of L.rings){d+='M'+X(r[0]).toFixed(1)+','+Y(r[1]).toFixed(1);for(let j=2;j<r.length;j+=2)d+='L'+X(r[j]).toFixed(1)+','+Y(r[j+1]).toFixed(1);d+='Z'}
+    el('path',{d,fill:'var(--landfill)',stroke:'var(--coast)','stroke-width':mode==='detail'?1:.7,'fill-rule':'evenodd','stroke-linejoin':'round','clip-path':'url(#'+id+')'})});
+}
+// lat/lon grid and scale bar
+function drawGrid(mode,lo0,la0,lo1,la1,s){
+  const span=Math.max(la1-la0,lo1-lo0),step=span<.06?.01:span<.15?.02:span<.4?.05:span<1?.1:span<3?.25:span<8?1:2;
+  const dm=v=>{const d=Math.floor(v),m=(v-d)*60;return d+'°'+m.toFixed(1)+'′'};
+  for(let la=Math.ceil((la0-.5)/step)*step;la<=la1+.5;la+=step){const y=Y(la);if(y<0||y>H)continue;el('line',{x1:0,x2:W,y1:y,y2:y,stroke:'var(--rule)'});tx(6,y-4,dm(la)+'N',{'font-size':10,fill:'var(--ink-2)'})}
+  for(let lo=Math.ceil((lo0-.5)/step)*step;lo<=lo1+.5;lo+=step){const x=X(lo);if(x<0||x>W)continue;el('line',{y1:0,y2:H,x1:x,x2:x,stroke:'var(--rule)'});tx(x+4,H-6,dm(lo)+'E',{'font-size':10,fill:'var(--ink-2)'})}
+  const m=mode==='nation'?100000:mode==='region'?10000:span<.06?500:span<.2?1000:5000,px=m/111320*s,bx=W-PAD-px,by=28;
+  el('line',{x1:bx,x2:bx+px,y1:by,y2:by,stroke:'var(--ink)','stroke-width':2});
+  [bx,bx+px].forEach(x=>el('line',{x1:x,x2:x,y1:by-5,y2:by+5,stroke:'var(--ink)','stroke-width':2}));
+  tx(bx+px/2,by-9,m>=1000?m/1000+' km':m+' m',{'font-size':11,fill:'var(--ink)','text-anchor':'middle'});
+}
+
+// ---------- replay ----------
 function at(t){let i=0;while(i<P.length-1&&P[i+1][0]<=t)i++;return P[i]}
 function show(t){const p=at(t);dot.setAttribute('cx',X(p[1]));dot.setAttribute('cy',Y(p[2]));
   lbl.setAttribute('x',X(p[1])+10);lbl.setAttribute('y',Y(p[2])+18);
   segs.forEach(s=>s.e.setAttribute('opacity',s.t<=t?1:.18));
   clock.textContent=fmtKST(t)+' · '+p[3].toFixed(1)+' kn';}
-slider.addEventListener('input',()=>{stop();show(T0+(T1-T0)*slider.value/1000)});
+const showSlider=()=>show(T0+(T1-T0)*slider.value/1000);
+slider.addEventListener('input',()=>{stop();showSlider()});
 function stop(){clearInterval(timer);timer=null;btn.textContent='재생'}
 btn.addEventListener('click',()=>{if(timer)return stop();if(+slider.value>=1000)slider.value=0;btn.textContent='정지';
-  timer=setInterval(()=>{slider.value=Math.min(1000,+slider.value+4);show(T0+(T1-T0)*slider.value/1000);if(+slider.value>=1000)stop()},60)});
+  timer=setInterval(()=>{slider.value=Math.min(1000,+slider.value+4);showSlider();if(+slider.value>=1000)stop()},60)});
+// highlight a time span on the map and move the replay there
+function focusSpan(t0,t1,tr){
+  document.querySelectorAll('tbody tr.on').forEach(r=>r.classList.remove('on'));if(tr)tr.classList.add('on');stop();
+  const pts=P.filter(p=>p[0]>=t0-60&&p[0]<=t1+60);
+  hl.setAttribute('points',pts.map(p=>X(p[1])+','+Y(p[2])).join(' '));hl.setAttribute('opacity',.35);
+  const t=Math.max(T0,Math.min(t1,T1));slider.value=Math.round((t-T0)/Math.max(1,T1-T0)*1000);show(t);
+  svg.scrollIntoView({behavior:scrollMode(),block:'nearest'});
+}
 
-// Period report: week (Mon–Sun) or month, chosen by the viewer
+// ---------- shared table cells ----------
+const VCLS=v=>v.startsWith('불일치')?'hi':v.startsWith('확인')?'md':v.startsWith('판정')?'muted':'ok';
+const spanText=(t0,t1)=>KY7.kst(t0,false)+'~'+KY7.kst(t1,false);
+// assignment row: number, [date], POB, ship (route), tug role, status, AIS record, verdict
+const asgCells=(x,withDate)=>`<td>${x.cancel?'<span class="muted">취소</span>':`<span class="lbl">${x.label}</span>`}</td>`+(withDate?`<td class="t">${x.date.slice(5)}</td>`:'')+
+  `<td class="t">${x.pob}</td><td>${x.ship} <span class="muted">(${x.route})</span></td><td>예선 ${x.role}</td><td>${x.status}</td><td>${x.ais}</td><td><span class="pill ${VCLS(x.verdict)}">${x.verdict}</span></td>`;
+// special-note row: first cell is the red "!" (day view) or the date (period view)
+const noteCells=(n,first)=>`<td${first?'':' class="t"'}>${first||n.day.slice(5)}</td><td class="t">${spanText(n.t0,n.t1)}</td><td>${n.text}</td><td>${n.context}</td>`;
+
+// ---------- day view: work log, pilot comparison, special notes ----------
+function renderLog(){
+  const cov=LK.covered[day],rows=[];
+  EV.forEach((e,i)=>{if(e.day===day)rows.push([e,LK.info[i]])});
+  fillRows($('log'),rows,([e,inf])=>{
+    const a=inf.asg?LK.asg[inf.asg-1]:null,w=e.kind==='work';
+    const near=a?`${a.ship} <span class="muted">(${a.route})</span>`:w?(cov?'<span class="muted">배정 기록 없음</span>':'<span class="muted">배정 대조 전</span>'):'—';
+    const tag=a?`<span class="pill md">배정 ${a.label}</span>`:inf.red?'<span class="pill red">특이 사항</span>':(w&&!cov)?'<span class="muted">작업성 움직임 (배정 대조 전)</span>':'';
+    const no=a?`<span class="n">${a.no}</span>`:inf.red?'<span class="n x">!</span>':'';
+    const tr=row(`<td>${no}</td><td class="t">${e.s}</td><td class="t">${e.e}</td><td>${e.text}</td><td>${near}</td><td>${tag}</td>`,inf.red?'alert':(a||w)?'':'quiet');
+    clickable(tr,()=>focusSpan(e.t0,e.t1,tr));return tr});
+}
+function renderPilot(){
+  const tb=$('pilot');
+  $('pilottitle').textContent='도선 배정 대조 · '+day;
+  if(!PL||!PL.covered.includes(day)){
+    tb.innerHTML='<tr><td colspan="7" class="muted">이 날짜는 도선 배정 자료와 아직 대조하지 않았습니다.'+(PL&&PL.covered.length?' 대조 시작일: '+PL.covered[0]:'')+'</td></tr>';return}
+  fillRows(tb,LK.all.filter(x=>x.date===day),x=>{const tr=row(asgCells(x,false));
+    if(x.evs.length)clickable(tr,()=>focusSpan(EV[x.evs[0]].t0,EV[x.evs[x.evs.length-1]].t1,tr));return tr},
+    7,'이 날짜에 국양7호 배정 작업이 없습니다.');
+}
+function renderNotes(){
+  const tb=$('notes');
+  $('notetitle').textContent='특이 사항 · '+day;
+  if(!LK.covered[day]){tb.innerHTML='<tr><td colspan="4" class="muted">도선 배정 자료와 대조하기 전 날짜라 특이 사항을 가리지 않았습니다.</td></tr>';return}
+  fillRows(tb,LK.notes.filter(n=>n.day===day),n=>{const tr=row(noteCells(n,'<span class="n x">!</span>'),'alert');
+    clickable(tr,()=>focusSpan(n.t0,n.t1,tr));return tr},4,'배정 없이 움직인 구간이 없습니다.');
+}
+function pilotCell(dy){
+  if(!PL||!PL.covered.includes(dy))return '<span class="muted">자료 없음</span>';
+  const a=PL.assignments.filter(x=>x.date===dy),done=a.filter(x=>!/취소/.test(x.status)&&!/보류/.test(x.verdict));
+  const ok=done.filter(x=>x.verdict.startsWith('일치')).length,bad=a.filter(x=>!x.verdict.startsWith('일치')).length;
+  if(!a.length)return '<span class="muted">배정 없음</span>';
+  return `${done.length}건 중 ${ok}건 일치`+(bad?` · <span class="pill hi">확인 ${bad}</span>`:'');
+}
+
+// ---------- period report: week (Mon–Sun) or month, chosen by the viewer ----------
 const scopeName={detail:'대산항',region:'광역',nation:'전국'};
-function dayStat(dy){const pts=D.points.filter(p=>KY7.kstDay(p[0])===dy);
-  let nm=0,lo0=Infinity,la0=Infinity,lo1=-Infinity,la1=-Infinity;
-  pts.forEach((p,i)=>{lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1]);la0=Math.min(la0,p[2]);la1=Math.max(la1,p[2]);
-    if(i&&p[0]-pts[i-1][0]<1800)nm+=KY7.dist(pts[i-1][2],pts[i-1][1],p[2],p[1])/1852});
-  return {dy,n:LK.count(dy),x:LK.noteCount(dy),nm,scope:autoMode(lo0,la0,lo1,la1)}}
+const WDK=['일','월','화','수','목','금','토'];
+function dayStat(dy){
+  if(STAT.has(dy))return STAT.get(dy);
+  const pts=BYDAY.get(dy)||[];let nm=0;
+  pts.forEach((p,i)=>{if(i&&p[0]-pts[i-1][0]<1800)nm+=KY7.dist(pts[i-1][2],pts[i-1][1],p[2],p[1])/1852});
+  const s={dy,n:LK.count(dy),x:LK.noteCount(dy),nm,scope:autoMode(...bounds(pts))};STAT.set(dy,s);return s}
 function periods(){return [...new Set(DAYS.map(d=>KY7.period(PMODE,d).key))]}
 function markPeriodCal(){document.querySelectorAll('#calgrid .cell').forEach(b=>b.classList.toggle('inper',!!(PER&&b.dataset.day&&KY7.inPeriod(PER,b.dataset.day))))}
-function goDay(dy){pick(dy);document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
-function rowLink(tr,dy){tr.tabIndex=0;tr.addEventListener('click',()=>goDay(dy));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goDay(dy)}})}
 function renderPeriod(){
-  const p=PER;
+  const p=PER,week=p.mode==='week';
   document.querySelectorAll('.perhead .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p.mode));
-  document.getElementById('perh').textContent=p.mode==='week'?'주간 보고':'월간 보고';
-  document.getElementById('pertitle').textContent=p.title;
+  $('perh').textContent=week?'주간 보고':'월간 보고';
+  $('pertitle').textContent=p.title;
   const ps=periods(),i=ps.indexOf(p.key);
-  document.getElementById('perprev').disabled=i<=0;document.getElementById('pernext').disabled=i<0||i>=ps.length-1;
-  const rows=DAYS.filter(d=>KY7.inPeriod(p,d)).map(dayStat);
-  const tb=document.getElementById('sum');tb.innerHTML='';
-  const na='<span class="muted">대조 전</span>';
-  const cnt=n=>n===null?na:n+'건';const xc=x=>x===null?na:x?`<span class="red"><b>${x}건</b></span>`:'0건';
-  const add=(html,cls,dy)=>{const tr=document.createElement('tr');tr.innerHTML=html;if(cls)tr.className=cls;if(dy)rowLink(tr,dy);tb.appendChild(tr)};
-  const WDK=['일','월','화','수','목','금','토'];
-  rows.forEach(r=>add(`<td class="t">${r.dy} (${WDK[new Date(r.dy+'T00:00:00Z').getUTCDay()]})</td><td>${cnt(r.n)}</td><td>${xc(r.x)}</td><td class="t">${r.nm.toFixed(1)} nm</td><td>${scopeName[r.scope]}</td><td>${pilotCell(r.dy)}</td>`,'',r.dy));
+  $('perprev').disabled=i<=0;$('pernext').disabled=i<0||i>=ps.length-1;
+  // daily totals
+  const rows=DAYS.filter(d=>KY7.inPeriod(p,d)).map(dayStat),tb=$('sum');
+  const na='<span class="muted">대조 전</span>',cnt=n=>n===null?na:n+'건',xc=x=>x===null?na:x?`<span class="red"><b>${x}건</b></span>`:'0건';
+  fillRows(tb,rows,r=>{const tr=row(`<td class="t">${r.dy} (${WDK[new Date(r.dy+'T00:00:00Z').getUTCDay()]})</td><td>${cnt(r.n)}</td><td>${xc(r.x)}</td><td class="t">${r.nm.toFixed(1)} nm</td><td>${scopeName[r.scope]}</td><td>${pilotCell(r.dy)}</td>`);
+    clickable(tr,()=>goDay(r.dy));return tr},6,'이 기간에는 수집된 항적이 없습니다.');
   const c=rows.filter(r=>r.n!==null),T={n:c.reduce((a,r)=>a+r.n,0),x:c.reduce((a,r)=>a+r.x,0),nm:rows.reduce((a,r)=>a+r.nm,0),cd:c.length,d:rows.length};
-  const cdl=T.cd<T.d?` <span class="muted">(대조 ${T.cd}일)</span>`:'';
-  if(!rows.length)add('<td colspan="6" class="muted">이 기간에는 수집된 항적이 없습니다.</td>');
-  else add(`<td>${p.mode==='week'?'주간':'월간'} 합계 (${T.d}일)</td><td>${T.cd?T.n+'건'+cdl:na}</td><td>${T.cd?T.x+'건':na}</td><td class="t">${T.nm.toFixed(1)} nm</td><td></td><td></td>`,'total');
-  // kpi
-  document.getElementById('perkpi').innerHTML=`<span>배정 작업 <b class="md">${T.cd?T.n:'—'}</b>건</span><span>특이 사항 <b class="red">${T.cd?T.x:'—'}</b>건</span><span>항해 <b>${T.nm.toFixed(1)}</b> nm</span>`+(T.cd<T.d?`<span class="muted">배정 대조 전 ${T.d-T.cd}일 제외</span>`:'');
-  // assignments in period
-  const at=document.getElementById('perasg');at.innerHTML='';
-  const as=LK.all.filter(a=>KY7.inPeriod(p,a.date));
-  if(!as.length)at.innerHTML='<tr><td colspan="8" class="muted">이 기간에 국양7호 배정 작업이 없거나 아직 대조하지 않았습니다.</td></tr>';
-  as.forEach(x=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${x.cancel?'<span class="muted">취소</span>':`<span class="lbl">${x.label}</span>`}</td><td class="t">${x.date.slice(5)}</td><td class="t">${x.pob}</td><td>${x.ship} <span class="muted">(${x.route})</span></td><td>예선 ${x.role}</td><td>${x.status}</td><td>${x.ais}</td><td><span class="pill ${VCLS(x.verdict)}">${x.verdict}</span></td>`;
-    rowLink(tr,x.date);at.appendChild(tr)});
-  const nt=document.getElementById('pernotes');nt.innerHTML='';
-  const ns=LK.notes.filter(n=>KY7.inPeriod(p,n.day));
-  if(!ns.length)nt.innerHTML='<tr><td colspan="4" class="muted">배정 없이 움직인 구간이 없습니다.</td></tr>';
-  ns.forEach(n=>{const tr=document.createElement('tr');tr.className='alert';
-    tr.innerHTML=`<td class="t">${n.day.slice(5)}</td><td class="t">${KY7.kst(n.t0,false)}~${KY7.kst(n.t1,false)}</td><td>${n.text}</td><td>${n.context}</td>`;
-    rowLink(tr,n.day);nt.appendChild(tr)});
+  if(rows.length){const cdl=T.cd<T.d?` <span class="muted">(대조 ${T.cd}일)</span>`:'';
+    tb.appendChild(row(`<td>${week?'주간':'월간'} 합계 (${T.d}일)</td><td>${T.cd?T.n+'건'+cdl:na}</td><td>${T.cd?T.x+'건':na}</td><td class="t">${T.nm.toFixed(1)} nm</td><td></td><td></td>`,'total'))}
+  $('perkpi').innerHTML=`<span>배정 작업 <b class="md">${T.cd?T.n:'—'}</b>건</span><span>특이 사항 <b class="red">${T.cd?T.x:'—'}</b>건</span><span>항해 <b>${T.nm.toFixed(1)}</b> nm</span>`+(T.cd<T.d?`<span class="muted">배정 대조 전 ${T.d-T.cd}일 제외</span>`:'');
+  // assignments and special notes in the period
+  fillRows($('perasg'),LK.all.filter(a=>KY7.inPeriod(p,a.date)),x=>{const tr=row(asgCells(x,true));clickable(tr,()=>goDay(x.date));return tr},
+    8,'이 기간에 국양7호 배정 작업이 없거나 아직 대조하지 않았습니다.');
+  fillRows($('pernotes'),LK.notes.filter(n=>KY7.inPeriod(p,n.day)),n=>{const tr=row(noteCells(n),'alert');clickable(tr,()=>goDay(n.day));return tr},
+    4,'배정 없이 움직인 구간이 없습니다.');
   markPeriodCal();
 }
-document.querySelectorAll('.perhead .seg button').forEach(b=>b.addEventListener('click',()=>{PMODE=b.dataset.p;try{localStorage.setItem('ky7-period',PMODE)}catch(e){}
+document.querySelectorAll('.perhead .seg button').forEach(b=>b.addEventListener('click',()=>{PMODE=b.dataset.p;store.set('ky7-period',PMODE);
   PER=KY7.period(PMODE,day||DAYS[DAYS.length-1]);renderPeriod()}));
-document.getElementById('perprev').addEventListener('click',()=>{const ps=periods(),i=ps.indexOf(PER.key);if(i>0){PER=KY7.period(PMODE,ps[i-1]);renderPeriod()}});
-document.getElementById('pernext').addEventListener('click',()=>{const ps=periods(),i=ps.indexOf(PER.key);if(i<ps.length-1){PER=KY7.period(PMODE,ps[i+1]);renderPeriod()}});
-// Print layout (make_pdf.py sets window.KY7_PRINT={mode:'week'|'month',day:'YYYY-MM-DD',upto:'YYYY-MM-DD'})
+function stepPeriod(k){const ps=periods(),i=ps.indexOf(PER.key)+k;if(i>=0&&i<ps.length){PER=KY7.period(PMODE,ps[i]);renderPeriod()}}
+$('perprev').addEventListener('click',()=>stepPeriod(-1));
+$('pernext').addEventListener('click',()=>stepPeriod(1));
+
+// ---------- print layout (make_pdf.py sets window.KY7_PRINT={mode:'week'|'month',day:'YYYY-MM-DD',upto:'YYYY-MM-DD'}) ----------
 function printLayout(o){
   PMODE=o.mode;PER=KY7.period(o.mode,o.day);
   const days=DAYS.filter(d=>KY7.inPeriod(PER,d)&&(!o.upto||d<=o.upto));
@@ -420,65 +482,10 @@ function printLayout(o){
     parts.forEach((p,j)=>{const cp=p.cloneNode(true);cp.removeAttribute('id');if(j>=3&&c===null)return;sec.appendChild(cp)});out.appendChild(sec)});
   PER=KY7.period(o.mode,o.day);renderPeriod();
   parts.forEach(p=>p.remove());document.querySelectorAll('.wrap > .note').forEach(n=>n.remove());
-  const ss=document.getElementById('sumsec');ss.parentNode.removeChild(ss);const hd=document.querySelector('.wrap > header');hd.after(ss);ss.after(out);
-  document.getElementById('perh').textContent=(o.mode==='week'?'주간 보고 · ':'월간 보고 · ')+PER.title+(o.upto&&o.upto<PER.to?' · '+o.upto+'까지 집계':'');
+  const ss=$('sumsec');ss.parentNode.removeChild(ss);const hd=document.querySelector('.wrap > header');hd.after(ss);ss.after(out);
+  $('perh').textContent=(o.mode==='week'?'주간 보고 · ':'월간 보고 · ')+PER.title+(o.upto&&o.upto<PER.to?' · '+o.upto+'까지 집계':'');
   document.querySelectorAll('.perhead .seg,.perhead .nav').forEach(n=>n.remove());
   document.body.dataset.ready='1';
-}
-// Pilot-assignment comparison (pilot.json): assignments where KOOK YANG 7 was a named tug, judged against its AIS track
-const VCLS=v=>v.startsWith('불일치')?'hi':v.startsWith('확인')?'md':v.startsWith('판정')?'muted':'ok';
-function pilotCell(dy){
-  if(!PL||!PL.covered.includes(dy))return '<span class="muted">자료 없음</span>';
-  const a=PL.assignments.filter(x=>x.date===dy),done=a.filter(x=>!/취소/.test(x.status)&&!/보류/.test(x.verdict));
-  const ok=done.filter(x=>x.verdict.startsWith('일치')).length,bad=a.filter(x=>!x.verdict.startsWith('일치')).length;
-  if(!a.length)return '<span class="muted">배정 없음</span>';
-  return `${done.length}건 중 ${ok}건 일치`+(bad?` · <span class="pill hi">확인 ${bad}</span>`:'');
-}
-function renderPilot(){
-  const tb=document.getElementById('pilot');
-  document.getElementById('pilottitle').textContent='도선 배정 대조 · '+day;
-  tb.innerHTML='';
-  if(!PL||!PL.covered.includes(day)){
-    tb.innerHTML='<tr><td colspan="7" class="muted">이 날짜는 도선 배정 자료와 아직 대조하지 않았습니다.'+(PL&&PL.covered.length?' 대조 시작일: '+PL.covered[0]:'')+'</td></tr>';return}
-  const a=LK.all.filter(x=>x.date===day);
-  if(!a.length)tb.innerHTML='<tr><td colspan="7" class="muted">이 날짜에 국양7호 배정 작업이 없습니다.</td></tr>';
-  a.forEach(x=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${x.cancel?'<span class="muted">취소</span>':`<span class="lbl">${x.label}</span>`}</td><td class="t">${x.pob}</td><td>${x.ship} <span class="muted">(${x.route})</span></td><td>예선 ${x.role}</td><td>${x.status}</td><td>${x.ais}</td><td><span class="pill ${VCLS(x.verdict)}">${x.verdict}</span></td>`;
-    if(x.evs.length){tr.tabIndex=0;const go=()=>focusSpan(EV[x.evs[0]].t0,EV[x.evs[x.evs.length-1]].t1,tr);tr.addEventListener('click',go);tr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})}
-    tb.appendChild(tr)});
-}
-function focusSpan(t0,t1,tr){
-  document.querySelectorAll('tbody tr.on').forEach(r=>r.classList.remove('on'));if(tr)tr.classList.add('on');stop();
-  const pts=P.filter(p=>p[0]>=t0-60&&p[0]<=t1+60);
-  hl.setAttribute('points',pts.map(p=>X(p[1])+','+Y(p[2])).join(' '));hl.setAttribute('opacity',.35);
-  const t=Math.max(T0,Math.min(t1,T1));slider.value=Math.round((t-T0)/Math.max(1,T1-T0)*1000);show(t);
-  svg.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
-}
-function renderLog(){
-  const tb=document.getElementById('log');tb.innerHTML='';
-  const cov=LK.covered[day];
-  EV.forEach((e,i)=>{if(e.day!==day)return;const inf=LK.info[i],a=inf.asg?LK.asg[inf.asg-1]:null;
-    const tr=document.createElement('tr');tr.tabIndex=0;
-    const w=e.kind==='work';
-    tr.className=inf.red?'alert':(a||w)?'':'quiet';
-    const near=a?`${a.ship} <span class="muted">(${a.route})</span>`:w?(cov?'<span class="muted">배정 기록 없음</span>':'<span class="muted">배정 대조 전</span>'):'—';
-    const tag=a?`<span class="pill md">배정 ${a.label}</span>`:inf.red?'<span class="pill red">특이 사항</span>':(w&&!cov)?'<span class="muted">작업성 움직임 (배정 대조 전)</span>':'';
-    const no=a?`<span class="n">${a.no}</span>`:inf.red?'<span class="n x">!</span>':'';
-    tr.innerHTML=`<td>${no}</td><td class="t">${e.s}</td><td class="t">${e.e}</td><td>${e.text}</td><td>${near}</td><td>${tag}</td>`;
-    const go=()=>focusSpan(e.t0,e.t1,tr);
-    tr.addEventListener('click',go);tr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}});
-    tb.appendChild(tr)});
-}
-function renderNotes(){
-  const tb=document.getElementById('notes');tb.innerHTML='';
-  document.getElementById('notetitle').textContent='특이 사항 · '+day;
-  if(!LK.covered[day]){tb.innerHTML='<tr><td colspan="4" class="muted">도선 배정 자료와 대조하기 전 날짜라 특이 사항을 가리지 않았습니다.</td></tr>';return}
-  const ns=LK.notes.filter(n=>n.day===day);
-  if(!ns.length){tb.innerHTML='<tr><td colspan="4" class="muted">배정 없이 움직인 구간이 없습니다.</td></tr>';return}
-  ns.forEach(n=>{const tr=document.createElement('tr');tr.tabIndex=0;tr.className='alert';
-    tr.innerHTML=`<td><span class="n x">!</span></td><td class="t">${KY7.kst(n.t0,false)}~${KY7.kst(n.t1,false)}</td><td>${n.text}</td><td>${n.context}</td>`;
-    const go=()=>focusSpan(n.t0,n.t1,tr);tr.addEventListener('click',go);tr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}});
-    tb.appendChild(tr)});
 }
 </script>
 
