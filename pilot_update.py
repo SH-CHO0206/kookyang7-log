@@ -50,6 +50,31 @@ def _unused(es):
         elif e['kind'] == 'moored': out.append(f"{hm(e['t0'])}~{hm(e['t1'])} 계류지 정박")
     return ', '.join(out) or '해당 시간 기동 기록 없음'
 
+ME = lambda x: re.sub(r'\s', '', str(x)) in (TUG, TUG.rstrip('호'))   # 시트 표기가 '국양7호'/'국양7' 둘 다 있음
+
+def read_tab(ws, cyc):
+    """탭을 공통 형태로 읽는다: [(R, tugs)], R = [일자, 상태, POB, 본선, 출발, 도착].
+    옛 양식(본선명·진행상태·배정 예인선 1~3)과 12/14부터의 새 양식(선명·상태·배정 예인선 한 칸) 모두 읽는다."""
+    rows = list(ws.iter_rows(values_only=True))
+    cells = lambda r: [str(c).strip() if c else '' for c in r]
+    hi = next((i for i, r in enumerate(rows) if r and ({'본선명', '선명'} & set(cells(r)))), None)
+    if hi is None: return None
+    H = cells(rows[hi])
+    col = lambda *names: next((H.index(n) for n in names if n in H), None)
+    cD, cS, cP, cN = col('일자'), col('진행상태', '상태'), col('POB 시각'), col('본선명', '선명')
+    cF, cT = col('출발지(FROM)'), col('도착지(TO)')
+    cTug = [c for c in (col('배정 예인선 1'), col('배정 예인선 2'), col('배정 예인선 3')) if c is not None] or \
+           [c for c in (col('배정 예인선'),) if c is not None]
+    g = lambda r, c: r[c] if c is not None and c < len(r) else None
+    out = []
+    for r in rows[hi + 1:]:
+        if not r or not g(r, cN): continue
+        tugs = [x.strip() for c in cTug if g(r, c) for x in re.split(r'[,/·]', str(g(r, c)))
+                if re.search(r'[0-9A-Za-z가-힣]', x) and not re.search(r'자력|없음|미배정', x)]
+        out.append(([g(r, cD) if cD is not None else cyc, g(r, cS), g(r, cP), g(r, cN), g(r, cF), g(r, cT)], tugs))
+    return out
+cD, cS, cP, cN, cF, cT = range(6)
+
 wb = openpyxl.load_workbook(XLSX, data_only=True)
 year = dt.datetime.now(KST).year
 new_rows, new_extras, done = [], [], []
@@ -64,19 +89,11 @@ for ws in wb:
     cyc = dt.date(year, int(m[1]), int(m[2]))
     # 최근 3일 탭은 야간 배정이 뒤늦게 붙을 수 있어 매번 다시 훑는다(중복은 본선·일자·POB로 거름)
     if cyc.isoformat() in PL['others_covered'] and (dt.datetime.now(KST).date() - cyc).days > 3: continue
-    rows = list(ws.iter_rows(values_only=True))
-    hi = next((i for i, r in enumerate(rows) if r and '본선명' in [str(c).strip() if c else '' for c in r]), None)
-    if hi is None: continue
-    H = [str(c).strip() if c else '' for c in rows[hi]]
-    col = lambda *names: next((H.index(n) for n in names if n in H), None)
-    cD, cS, cP, cN, cF, cT = col('일자'), col('진행상태'), col('POB 시각'), col('본선명'), col('출발지(FROM)'), col('도착지(TO)')
-    cTug = [c for c in (col('배정 예인선 1'), col('배정 예인선 2'), col('배정 예인선 3')) if c is not None]
-    for r in rows[hi + 1:]:
-        if not r or cN is None or not r[cN]: continue
-        tugs = [x.strip() for c in cTug if r[c] for x in re.split(r'[,/·]', str(r[c]))
-                if re.search(r'[0-9A-Za-z가-힣]', x) and not re.search(r'자력|없음|미배정', x)]
+    tab = read_tab(ws, cyc)
+    if tab is None: continue
+    for r, tugs in tab:
         if not tugs: continue
-        d, t = to_date(r[cD], year) if cD is not None else cyc, to_time(r[cP])
+        d, t = to_date(r[cD], year), to_time(r[cP])
         if not d or not t: continue
         o = {'date': d.isoformat(), 'pob': t.strftime('%H:%M'), 'ship': str(r[cN]).strip(),
              'route': f"{r[cF] or ''}→{r[cT] or ''}", 'status': str(r[cS] or '').strip() if cS is not None else '', 'tugs': tugs}
@@ -95,20 +112,12 @@ for ws in wb:
     c_beg = c_end - 86400
     if LAST < c_end - 1800:   # AIS 가 그날 마감 시각까지 아직 안 쌓였으면 다음에 처리
         print(f'{cyc} 보류: AIS 수집이 {hm(LAST)}까지라 19:30 마감 전'); continue
-    rows = list(ws.iter_rows(values_only=True))
-    hi = next((i for i, r in enumerate(rows) if r and '본선명' in [str(c).strip() if c else '' for c in r]), None)
-    if hi is None: continue
-    H = [str(c).strip() if c else '' for c in rows[hi]]
-    col = lambda *names: next((H.index(n) for n in names if n in H), None)
-    cD, cS, cP, cN = col('일자'), col('진행상태'), col('POB 시각'), col('본선명')
-    cF, cT = col('출발지(FROM)'), col('도착지(TO)')
-    cTug = [col('배정 예인선 1'), col('배정 예인선 2'), col('배정 예인선 3')]
+    tab = read_tab(ws, cyc)
+    if tab is None: continue
     mine = []
-    for r in rows[hi + 1:]:
-        if not r or cN is None or not r[cN]: continue
-        tugs = [str(r[c] or '').replace(' ', '') if c is not None else '' for c in cTug]
-        if TUG not in tugs: continue
-        d, t = to_date(r[cD], year) if cD is not None else cyc, to_time(r[cP])
+    for r, tugs in tab:
+        if not any(ME(x) for x in tugs): continue
+        d, t = to_date(r[cD], year), to_time(r[cP])
         if not d or not t: continue
         mine.append((dt.datetime.combine(d, t, KST).timestamp(), d, t, r, tugs))
     # 이 주기의 국양7호 저속 기동(작업 후보)을 가장 가까운 '취소 아닌' 배정에 붙인다 (POB -90분 ~ +120분)
@@ -148,7 +157,7 @@ for ws in wb:
             n = sum(1 for p in PTS if a0 <= p <= a1)
             ais = f"POB 전후 계류지 정박 (위치 {n}회 수신)" if n else 'POB 전후 AIS 수신 없음'
         new_rows.append({'date': d.isoformat(), 'pob': t.strftime('%H:%M'), 'ship': str(r[cN]).strip(),
-            'route': f"{r[cF] or ''}→{r[cT] or ''}", 'role': tugs.index(TUG) + 1, 'status': status,
+            'route': f"{r[cF] or ''}→{r[cT] or ''}", 'role': next(i for i, x in enumerate(tugs) if ME(x)) + 1, 'status': status,
             'ais': ais, 'verdict': verdict, 'auto': True})
     for e in left:
         new_extras.append({'date': e['day'], 'time': f"{hm(e['t0'])}~{hm(e['t1'])}", 'ais': e['text'],
@@ -157,7 +166,8 @@ for ws in wb:
 
 key = lambda a: (a['date'], a['pob'], a['ship'])
 have = {key(a) for a in PL['assignments']}
-PL['assignments'] += [a for a in new_rows if key(a) not in have]
+new_rows = [a for a in new_rows if not (key(a) in have or have.add(key(a)))]
+PL['assignments'] += new_rows
 PL['assignments'].sort(key=key, reverse=True)
 PL['extras'] += new_extras
 PL['extras'].sort(key=lambda x: (x['date'], x['time']), reverse=True)
