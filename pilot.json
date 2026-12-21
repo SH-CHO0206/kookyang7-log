@@ -1,7 +1,7 @@
 {
  "source": "대산항 예인선 MMSI 및 일일 작업 현황 대시보드 (원출처: 대산항도선사회 도선예보현황)",
  "basis": "19:30 마감 (전일 19:30 ~ 당일 19:30)",
- "checked": "2026-12-20",
+ "checked": "2026-12-21",
  "covered": [
   "2026-10-24",
   "2026-10-25",
@@ -60,9 +60,43 @@
   "2026-12-17",
   "2026-12-18",
   "2026-12-19",
-  "2026-12-20"
+  "2026-12-20",
+  "2026-12-21"
  ],
  "assignments": [
+  {
+   "date": "2026-12-21",
+   "pob": "20:30",
+   "ship": "NO.8 SJ GAS",
+   "route": "MDS-33→WAA-05",
+   "role": 2,
+   "status": "예보",
+   "ais": "POB 전후 계류지 정박 (위치 10회 수신)",
+   "verdict": "판정 보류 (AIS 수집 전)",
+   "auto": true
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "12:00",
+   "ship": "CORAL PALMATA",
+   "route": "WAA-05→MDH-24",
+   "role": 2,
+   "status": "도선",
+   "ais": "11:26 출항, 11:47~12:09 저속 기동, 12:32~13:03 저속 기동, 13:04 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "05:30",
+   "ship": "CAPRI",
+   "route": "MDH-23→PS2",
+   "role": 2,
+   "status": "완료",
+   "ais": "04:32 출항, 05:04~05:55 저속 기동, 05:56 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
   {
    "date": "2026-12-20",
    "pob": "11:30",
@@ -1620,6 +1654,274 @@
   }
  ],
  "others": [
+  {
+   "date": "2026-12-21",
+   "pob": "22:00",
+   "ship": "CONCERTO",
+   "route": "PS3→MB4-01",
+   "status": "예보",
+   "tugs": [
+    "대동8",
+    "동양9"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "20:30",
+   "ship": "NO.8 SJ GAS",
+   "route": "MDS-33→WAA-05",
+   "status": "예보",
+   "tugs": [
+    "서해25",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "20:00",
+   "ship": "ATLANTIC QUEEN",
+   "route": "SPM-01→PS2",
+   "status": "취소",
+   "tugs": [
+    "대동9",
+    "해양5"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "19:00",
+   "ship": "GAS ELEGANCE",
+   "route": "PS3→MDH-26",
+   "status": "취소",
+   "tugs": [
+    "서해25",
+    "대동7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "18:30",
+   "ship": "MS THANKS",
+   "route": "WAA-03→MDH-25",
+   "status": "도선",
+   "tugs": [
+    "서해25",
+    "대동7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "15:45",
+   "ship": "BINNUR C",
+   "route": "PS2→MB5-01",
+   "status": "도선",
+   "tugs": [
+    "서해36",
+    "대동8"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "14:00",
+   "ship": "PUTERI NEGERI SEMBILAN",
+   "route": "MDA-52→PS1",
+   "status": "예보",
+   "tugs": [
+    "보령15",
+    "보령5",
+    "보령9"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "13:30",
+   "ship": "PAN TAEAN",
+   "route": "PS2→MDT-51",
+   "status": "도선",
+   "tugs": [
+    "삼우47",
+    "서해53",
+    "서해63"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "13:30",
+   "ship": "OCEAN CONFIDENCE",
+   "route": "PS4→MDT-63",
+   "status": "취소",
+   "tugs": [
+    "상록6",
+    "상록7",
+    "대동12"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "13:00",
+   "ship": "GAS FRONTIER",
+   "route": "MDH-25→PS3",
+   "status": "도선",
+   "tugs": [
+    "삼우",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "12:30",
+   "ship": "OCEAN CONFIDENCE",
+   "route": "PS3→PS4",
+   "status": "취소",
+   "tugs": [
+    "상록6",
+    "상록7",
+    "대동12"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "12:15",
+   "ship": "ORIENTAL STAR",
+   "route": "MDT-63→PS4",
+   "status": "도선",
+   "tugs": [
+    "상록6",
+    "상록7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "12:00",
+   "ship": "NO.3 GREEN PIONEER",
+   "route": "MDH-24→WAA-04",
+   "status": "도선",
+   "tugs": [
+    "삼우",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "12:00",
+   "ship": "CORAL PALMATA",
+   "route": "WAA-05→MDH-24",
+   "status": "도선",
+   "tugs": [
+    "서해36",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "12:00",
+   "ship": "C. UTOPIA",
+   "route": "B.WAA-03→MDB-43",
+   "status": "예보",
+   "tugs": [
+    "상록10",
+    "해양9",
+    "보령3"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "11:30",
+   "ship": "NAVE SAGITTARIUS",
+   "route": "MDK-19→PS2",
+   "status": "도선",
+   "tugs": [
+    "대동10",
+    "대동12"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "11:00",
+   "ship": "C. UTOPIA",
+   "route": "PS1→B.WAA-03",
+   "status": "예보",
+   "tugs": [
+    "상록10"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "08:30",
+   "ship": "ASIA GAS",
+   "route": "MDH-26→PS3",
+   "status": "완료",
+   "tugs": [
+    "삼우",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "07:15",
+   "ship": "ARREBOL",
+   "route": "MDS-37→PS2",
+   "status": "완료",
+   "tugs": [
+    "상록6",
+    "상록7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "06:00",
+   "ship": "SG PEGASUS",
+   "route": "MDK-16→PS2",
+   "status": "완료",
+   "tugs": [
+    "해양2",
+    "대동5"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "06:00",
+   "ship": "SC CITRINE",
+   "route": "MDH-21→PS2",
+   "status": "완료",
+   "tugs": [
+    "서해36",
+    "해양1"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "06:00",
+   "ship": "NO.8 SJ GAS",
+   "route": "WAA-03→MDS-33",
+   "status": "완료",
+   "tugs": [
+    "동양1",
+    "삼우"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "05:30",
+   "ship": "JC NEW RUBY",
+   "route": "MB5-01→PS2",
+   "status": "완료",
+   "tugs": [
+    "상록6",
+    "상록7"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "pob": "05:30",
+   "ship": "CAPRI",
+   "route": "MDH-23→PS2",
+   "status": "완료",
+   "tugs": [
+    "동양9",
+    "국양7"
+   ]
+  },
   {
    "date": "2026-12-20",
    "pob": "19:30",
@@ -14689,6 +14991,7 @@
   "2026-12-17",
   "2026-12-18",
   "2026-12-19",
-  "2026-12-20"
+  "2026-12-20",
+  "2026-12-21"
  ]
 }
