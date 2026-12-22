@@ -1,7 +1,7 @@
 {
  "source": "대산항 예인선 MMSI 및 일일 작업 현황 대시보드 (원출처: 대산항도선사회 도선예보현황)",
  "basis": "19:30 마감 (전일 19:30 ~ 당일 19:30)",
- "checked": "2026-12-21",
+ "checked": "2026-12-22",
  "covered": [
   "2026-10-24",
   "2026-10-25",
@@ -61,9 +61,43 @@
   "2026-12-18",
   "2026-12-19",
   "2026-12-20",
-  "2026-12-21"
+  "2026-12-21",
+  "2026-12-22"
  ],
  "assignments": [
+  {
+   "date": "2026-12-22",
+   "pob": "21:30",
+   "ship": "HS GLORY",
+   "route": "MB2-01→PS3",
+   "role": 2,
+   "status": "취소",
+   "ais": "POB 전후 AIS 수신 없음",
+   "verdict": "일치 (취소 부합)",
+   "auto": true
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "19:30",
+   "ship": "CORAL PALMATA",
+   "route": "MDH-24→PS2",
+   "role": 2,
+   "status": "도선",
+   "ais": "18:38 출항, 19:05~19:10 저속 기동, 19:14~19:28 저속 기동",
+   "verdict": "판정 보류 (AIS 수집 전)",
+   "auto": true
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "08:45",
+   "ship": "DS VEGA",
+   "route": "MDS-37→PS2",
+   "role": 1,
+   "status": "완료",
+   "ais": "08:34 출항, 08:36~08:51 저속 기동, 08:52 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
   {
    "date": "2026-12-21",
    "pob": "20:30",
@@ -1654,6 +1688,239 @@
   }
  ],
  "others": [
+  {
+   "date": "2026-12-22",
+   "pob": "21:30",
+   "ship": "HS GLORY",
+   "route": "MB2-01→PS3",
+   "status": "취소",
+   "tugs": [
+    "서해36",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "20:00",
+   "ship": "GOLDEN WINGS",
+   "route": "PS3→MDK-11",
+   "status": "예보",
+   "tugs": [
+    "상록9",
+    "서해23"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "19:30",
+   "ship": "CORAL PALMATA",
+   "route": "MDH-24→PS2",
+   "status": "도선",
+   "tugs": [
+    "서해36",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "19:00",
+   "ship": "PILATUS 65",
+   "route": "MDK-11→WAA-1 MDK",
+   "status": "도선",
+   "tugs": [
+    "삼우",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "17:30",
+   "ship": "GOLDEN AXIS",
+   "route": "PS2→MDK-18",
+   "status": "도선",
+   "tugs": [
+    "해양1",
+    "해양2"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "15:15",
+   "ship": "WAN MING FU QIANG",
+   "route": "MDA-01→PS1",
+   "status": "완료",
+   "tugs": [
+    "상록10",
+    "해양9"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "15:15",
+   "ship": "BAO XING",
+   "route": "PS3→MDH-25",
+   "status": "취소료",
+   "tugs": [
+    "동양1",
+    "대동5"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "15:00",
+   "ship": "MS THANKS",
+   "route": "MDH-25→PS3",
+   "status": "완료",
+   "tugs": [
+    "대동5",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "14:30",
+   "ship": "JAG LAKSHYA",
+   "route": "WAA-11 MDK→SPM-01",
+   "status": "완료",
+   "tugs": [
+    "대동12",
+    "해양5"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "12:30",
+   "ship": "METHANE BECKI ANNE",
+   "route": "PS1→MDA-52",
+   "status": "완료",
+   "tugs": [
+    "보령7",
+    "보령9",
+    "보령5"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "08:45",
+   "ship": "DS VEGA",
+   "route": "MDS-37→PS2",
+   "status": "완료",
+   "tugs": [
+    "국양7",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "08:00",
+   "ship": "BOLAN",
+   "route": "MDS-31→WAA-09",
+   "status": "완료",
+   "tugs": [
+    "서해53",
+    "삼우47",
+    "서해36"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "07:45",
+   "ship": "MAPLE POLLUX",
+   "route": "PS2-2→MDS-31",
+   "status": "완료",
+   "tugs": [
+    "서해36",
+    "대동5"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "07:30",
+   "ship": "CARIBBEAN 1",
+   "route": "WAA-03→MDH-23",
+   "status": "취소",
+   "tugs": [
+    "해양1",
+    "해양2"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "07:00",
+   "ship": "FORTUNE KAREN",
+   "route": "MDK-16→PS2",
+   "status": "완료",
+   "tugs": [
+    "대동5",
+    "삼우"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "06:10",
+   "ship": "PANORMOS",
+   "route": "PS2→MDT-53",
+   "status": "도선",
+   "tugs": [
+    "상록7",
+    "서해63"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "06:00",
+   "ship": "SUNSHINE EXPRESS",
+   "route": "PS2-2→MDH-21",
+   "status": "완료",
+   "tugs": [
+    "대동12",
+    "해양5"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "06:00",
+   "ship": "STENA IMPORTANT",
+   "route": "PS2-2→MDK-19",
+   "status": "완료",
+   "tugs": [
+    "대동12",
+    "대동10"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "06:00",
+   "ship": "PILATUS 65",
+   "route": "PS3→MDK-11",
+   "status": "완료",
+   "tugs": [
+    "대동7",
+    "서해25"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "06:00",
+   "ship": "HAKATA PRINCESS",
+   "route": "PS2-2→MDK-15",
+   "status": "완료",
+   "tugs": [
+    "대동8",
+    "동양9"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "pob": "04:30",
+   "ship": "CONCERTO",
+   "route": "MB4-01→PS3",
+   "status": "완료",
+   "tugs": [
+    "대동8",
+    "동양9"
+   ]
+  },
   {
    "date": "2026-12-21",
    "pob": "22:00",
@@ -14992,6 +15259,7 @@
   "2026-12-18",
   "2026-12-19",
   "2026-12-20",
-  "2026-12-21"
+  "2026-12-21",
+  "2026-12-22"
  ]
 }
