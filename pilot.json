@@ -1,7 +1,7 @@
 {
  "source": "대산항 예인선 MMSI 및 일일 작업 현황 대시보드 (원출처: 대산항도선사회 도선예보현황)",
  "basis": "19:30 마감 (전일 19:30 ~ 당일 19:30)",
- "checked": "2026-12-27",
+ "checked": "2026-12-28",
  "covered": [
   "2026-10-24",
   "2026-10-25",
@@ -67,9 +67,54 @@
   "2026-12-24",
   "2026-12-25",
   "2026-12-26",
-  "2026-12-27"
+  "2026-12-27",
+  "2026-12-28"
  ],
  "assignments": [
+  {
+   "date": "2026-12-28",
+   "pob": "19:00",
+   "ship": "MU DAN YUAN",
+   "route": "WAA-03→MDH-25",
+   "role": 2,
+   "status": "예보",
+   "ais": "19:04~19:08 저속 기동, 19:09 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "18:00",
+   "ship": "CORAL ALICIA",
+   "route": "WAA-03→MDH-24",
+   "role": 2,
+   "status": "도선",
+   "ais": "17:39 출항, 18:23~18:56 저속 기동, 19:09 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "14:00",
+   "ship": "FUTURE LUMINOUS",
+   "route": "MDS-31→PS2",
+   "role": 3,
+   "status": "도선",
+   "ais": "12:30~13:03 정지 / 13:04~14:16 출항, 11.5 kn까지 / 14:18~16:00 정지",
+   "verdict": "확인 필요 (출항 후 현장 정지, 저속 기동 없음)",
+   "auto": true
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "11:00",
+   "ship": "LOTUS RISING",
+   "route": "PS2→MDT-51",
+   "role": 2,
+   "status": "완료",
+   "ais": "11:05~11:13 저속 기동, 11:40 복귀",
+   "verdict": "일치",
+   "auto": true
+  },
   {
    "date": "2026-12-25",
    "pob": "09:30",
@@ -1771,6 +1816,296 @@
   }
  ],
  "others": [
+  {
+   "date": "2026-12-28",
+   "pob": "20:30",
+   "ship": "ZHAO YUAN",
+   "route": "MDK-12→PS3",
+   "status": "예보",
+   "tugs": [
+    "삼우",
+    "동양1"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "19:30",
+   "ship": "JN SIRIUS",
+   "route": "WAA-4 MDK→MDK-16",
+   "status": "예보",
+   "tugs": [
+    "대산1",
+    "대동5"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "19:30",
+   "ship": "JN CAMELLIA",
+   "route": "MDK-18→PS2",
+   "status": "예보",
+   "tugs": [
+    "대산1",
+    "대동5"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "19:30",
+   "ship": "FORTUNE KAREN",
+   "route": "MDK-14→PS2",
+   "status": "취소",
+   "tugs": [
+    "대동8",
+    "대동9"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "19:30",
+   "ship": "C GAS",
+   "route": "MDS-33→WAA-05",
+   "status": "예보",
+   "tugs": [
+    "상록9",
+    "서해23"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "19:00",
+   "ship": "MU DAN YUAN",
+   "route": "WAA-03→MDH-25",
+   "status": "예보",
+   "tugs": [
+    "서해36",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "18:30",
+   "ship": "NO.1 EUN HEE",
+   "route": "PS3→MDK-17",
+   "status": "취소",
+   "tugs": [
+    "대산1",
+    "서해25"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "18:00",
+   "ship": "HUA NAN 1",
+   "route": "PS3→MDK-11",
+   "status": "예보",
+   "tugs": [
+    "대산1",
+    "서해25"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "18:00",
+   "ship": "CORAL ALICIA",
+   "route": "WAA-03→MDH-24",
+   "status": "도선",
+   "tugs": [
+    "서해36",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "18:00",
+   "ship": "CARIBBEAN 1",
+   "route": "WAA-05→MDH-23",
+   "status": "취소료",
+   "tugs": [
+    "해양2",
+    "해양1"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "17:30",
+   "ship": "PETROLIMEX 11",
+   "route": "PS2→MDK-15",
+   "status": "도선",
+   "tugs": [
+    "대동12",
+    "해양5"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "17:00",
+   "ship": "NEW PINNACLE",
+   "route": "PS2→MB2-01",
+   "status": "도선",
+   "tugs": [
+    "해양5",
+    "대동12"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "16:30",
+   "ship": "TOPAZ EXPRESS",
+   "route": "PS2-2→MDS-31",
+   "status": "도선",
+   "tugs": [
+    "삼우47",
+    "대동9"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "14:00",
+   "ship": "XI YUAN",
+   "route": "MDT-61→PS4",
+   "status": "취소",
+   "tugs": [
+    "대동12",
+    "상록6"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "14:00",
+   "ship": "FUTURE LUMINOUS",
+   "route": "MDS-31→PS2",
+   "status": "도선",
+   "tugs": [
+    "해양5",
+    "해양2",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "13:00",
+   "ship": "SHAN ZHI",
+   "route": "WAA-04→MDS-32",
+   "status": "도선",
+   "tugs": [
+    "동양1",
+    "서해23"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "12:00",
+   "ship": "PANORMOS",
+   "route": "WAQ-01→MDT-53",
+   "status": "완료",
+   "tugs": [
+    "서해63",
+    "상록6",
+    "삼우47"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "12:00",
+   "ship": "C GAS",
+   "route": "PS3→MDS-33",
+   "status": "완료",
+   "tugs": [
+    "동양1",
+    "서해23"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "11:00",
+   "ship": "VLT NINGBO",
+   "route": "WAA-8 MDK→MDK-19",
+   "status": "완료",
+   "tugs": [
+    "삼우47",
+    "대동9"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "11:00",
+   "ship": "LOTUS RISING",
+   "route": "PS2→MDT-51",
+   "status": "완료",
+   "tugs": [
+    "대동5",
+    "국양7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "10:00",
+   "ship": "SAHBA",
+   "route": "WAA-11 MDK→SPM-01",
+   "status": "완료",
+   "tugs": [
+    "대동10",
+    "상록1"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "10:00",
+   "ship": "ASIA EXCELLENCE",
+   "route": "PS1→MDA-52",
+   "status": "예보",
+   "tugs": [
+    "보령11",
+    "보령15",
+    "보령7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "06:30",
+   "ship": "PACIFIC MARTINA",
+   "route": "MDS-36→PS2",
+   "status": "완료",
+   "tugs": [
+    "대동12",
+    "상록7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "06:30",
+   "ship": "GARDA",
+   "route": "PS2→MDS-36",
+   "status": "완료",
+   "tugs": [
+    "해양5",
+    "상록7",
+    "대동12"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "05:30",
+   "ship": "ZHAO YUAN",
+   "route": "PS3→MDK-12",
+   "status": "완료",
+   "tugs": [
+    "서해25",
+    "대동7"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "pob": "05:30",
+   "ship": "SUNNY LAUREL",
+   "route": "MB4-01→PS3",
+   "status": "완료",
+   "tugs": [
+    "동양9",
+    "대동8"
+   ]
+  },
   {
    "date": "2026-12-27",
    "pob": "19:00",
@@ -16069,6 +16404,7 @@
   "2026-12-24",
   "2026-12-25",
   "2026-12-26",
-  "2026-12-27"
+  "2026-12-27",
+  "2026-12-28"
  ]
 }
